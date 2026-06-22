@@ -1,0 +1,57 @@
+# Simple Log Analyzer 
+# Uses a list instead of reading from a file
+
+logs = [
+    "2025-07-18 LOGIN_SUCCESS user=alma ip=192.168.1.10",
+    "2025-07-18 LOGIN_FAILED user=admin ip=10.0.0.5",
+    "2025-07-18 LOGIN_FAILED user=admin ip=10.0.0.5",
+    "2025-07-18 LOGIN_FAILED user=admin ip=10.0.0.5",
+    "2025-07-18 LOGIN_SUCCESS user=alma ip=192.168.1.10",
+    "2025-07-18 LOGIN_FAILED user=root ip=172.16.0.20",
+    "2025-07-18 LOGIN_FAILED user=root ip=172.16.0.20"
+]
+
+failed_logins = 0
+successful_logins = 0
+
+ip_counts = {}
+
+# Loop through each log entry
+for line in logs:
+
+    # Check if login attempt failed
+    if "LOGIN_FAILED" in line:
+        failed_logins += 1
+
+        # Extract IP address from the log line
+        ip = line.split("ip=")[1].strip()
+
+        # Count how many times each IP appears in failed logins
+        if ip in ip_counts:
+            ip_counts[ip] += 1
+        else:
+            ip_counts[ip] = 1
+
+    # Check if login attempt was successful
+    elif "LOGIN_SUCCESS" in line:
+        successful_logins += 1
+
+# Print security report
+print("===== SECURITY REPORT =====\n")
+
+print("Successful Logins:", successful_logins)
+print("Failed Logins:", failed_logins)
+
+print("\nSuspicious IP Addresses:")
+
+found_suspicious = False
+
+# Identify IPs with multiple failed login attempts
+for ip, count in ip_counts.items():
+    if count >= 2:
+        print(ip, "-", count, "failed attempts")
+        found_suspicious = True
+
+# If no suspicious activity is found
+if not found_suspicious:
+    print("No suspicious activity detected.")
